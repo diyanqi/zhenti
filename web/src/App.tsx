@@ -56,7 +56,7 @@ function RouteStage({ animate, children }: { animate: boolean; children: ReactNo
 }
 
 function NotFoundPage() {
-  usePageMeta('页面未找到 · 浙大真题库', '', true);
+  usePageMeta('页面未找到 · 查试卷', '', true);
   return (
     <div className="container">
       <div className="panel state-view not-found-panel" role="status">
@@ -164,10 +164,10 @@ function Shell() {
     <div className="app-shell">
       <header className="site-header">
         <div className="container header-inner">
-          <Link to="/" className="brand-link" aria-label="浙大真题库首页">
+          <Link to="/" className="brand-link" aria-label="查试卷首页">
             <BrandMark size={26} />
             <span className="brand-wordmark">
-              <span>真题库</span>
+              <span>查试卷</span>
               <ProBadge size="sm" />
             </span>
           </Link>

@@ -1,4 +1,4 @@
-# 浙大真题库
+# 查试卷
 
 Vite + React 前端，Go API，PostgreSQL。数据模型以 `schools` 为租户根，后续接入全国高校无需重构核心表。
 

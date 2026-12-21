@@ -337,7 +337,7 @@ function sortPapers(items: PaperItem[], sort: string): PaperItem[] {
 export default function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   usePageMeta(
-    '浙大真题库 · 浙江大学历年试卷与真题检索平台',
+    '查试卷 · 浙江大学历年试卷与真题检索平台',
     '按课程、老师、考试类型与学年检索浙江大学历年期中、期末与测试真题，快速找到复习资料。',
     ['q', 'type', 'year', 'sort'].some((key) => searchParams.has(key))
   );

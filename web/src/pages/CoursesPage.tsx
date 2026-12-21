@@ -132,7 +132,7 @@ export default function CoursesPage() {
 
   const displayCourse = selectedCourse;
   usePageMeta(
-    displayCourse ? `${displayCourse} 真题与试卷 · 浙江大学 · 浙大真题库` : '浙江大学课程真题查询 · 浙大真题库',
+    displayCourse ? `${displayCourse} 真题与试卷 · 浙江大学 · 查试卷` : '浙江大学课程真题查询 · 查试卷',
     displayCourse ? `查看浙江大学《${displayCourse}》历年期中、期末与测试真题，支持按学年和考试类型整理。` : '按课程查询浙江大学历年真题，快速找到复习资料。'
   );
 

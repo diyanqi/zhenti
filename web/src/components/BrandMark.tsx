@@ -78,7 +78,7 @@ export function ProBadge({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
 
 /** Hero editorial lockup: full authentic ZJU SVG logo + hairline divider + 查老师 Pro */
 export function HeroBrandLockup({
-  title = '浙大真题库',
+  title = '查试卷',
   showPro = true,
 }: {
   title?: string;

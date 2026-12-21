@@ -8,7 +8,7 @@ const NOTICES = [
   {
     id: 1,
     level: 'update' as const,
-    title: '浙大真题库上线',
+    title: '查试卷上线',
     body: '真题数据来自公开渠道整理，支持按课程、考试类型与学年检索。发现遗漏或错误欢迎反馈。',
   },
 ];

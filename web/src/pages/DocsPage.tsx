@@ -71,7 +71,7 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 export default function DocsPage() {
-  usePageMeta('浙大真题库 API 文档', '浙大真题库开放 API 文档，包含真题检索与 CC98 登录接口示例。');
+  usePageMeta('查试卷 API 文档', '查试卷开放 API 文档，包含真题检索与 CC98 登录接口示例。');
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
@@ -86,7 +86,7 @@ export default function DocsPage() {
     <div className="container container-narrow docs-page">
       <div className="docs-header">
         <div>
-          <h1 className="section-title">浙大真题库 API</h1>
+          <h1 className="section-title">查试卷 API</h1>
           <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.7 }}>
             真题数据来自 PostgreSQL，接口返回 JSON。示例中的域名取当前站点。
           </p>

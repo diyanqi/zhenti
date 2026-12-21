@@ -47,14 +47,14 @@ export function usePageMeta(title: string, description: string, noIndex = false)
     if (description) setMeta('og:description', description);
     setMeta('og:url', url);
     setMeta('og:type', 'website');
-    setMeta('og:site_name', '浙大真题库');
+    setMeta('og:site_name', '查试卷');
     setMeta('og:locale', 'zh_CN');
     setMeta('og:image', siteOrigin + '/icon.png');
     setMeta('twitter:card', 'summary');
     schema.type = 'application/ld+json';
     schema.textContent = JSON.stringify({
       '@context': 'https://schema.org', '@type': pathname === '/' ? 'WebSite' : 'WebPage',
-      name: pathname === '/' ? '浙大真题库' : title, url, ...(description ? { description } : {}), inLanguage: 'zh-CN',
+      name: pathname === '/' ? '查试卷' : title, url, ...(description ? { description } : {}), inLanguage: 'zh-CN',
     });
     if (!schema.isConnected) document.head.appendChild(schema);
   }, [title, description, noIndex, pathname, search]);

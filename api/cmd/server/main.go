@@ -237,7 +237,7 @@ func sessionSameSite() http.SameSite {
 func allowedOrigins() map[string]bool {
 	raw := os.Getenv("CORS_ALLOWED_ORIGINS")
 	if raw == "" {
-		raw = "https://zhenti.infvar.com,http://localhost:5173,http://127.0.0.1:5173"
+		raw = "https://chashijuan.infvar.com,http://localhost:5173,http://127.0.0.1:5173"
 	}
 	out := map[string]bool{}
 	for _, origin := range strings.Split(raw, ",") {
