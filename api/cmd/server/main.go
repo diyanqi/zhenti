@@ -36,6 +36,11 @@ type paper struct {
 	ExamDate     *time.Time `json:"exam_date,omitempty"`
 	Title        *string    `json:"title,omitempty"`
 	FileURL      string     `json:"file_url"`
+	SourceURL    *string    `json:"source_url,omitempty"`
+	Author       *string    `json:"author,omitempty"`
+	IsFormatted  bool       `json:"is_formatted"`
+	FileType     string     `json:"file_type"`
+	AIGenerated  bool       `json:"ai_generated"`
 }
 
 func main() {
@@ -105,7 +110,7 @@ func (a *App) listPapers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	args = append(args, size, offset)
-	rows, err := a.db.Query(r.Context(), "SELECT p.id,c.name,c.code,t.name,p.exam_type,p.academic_year,p.semester,p.exam_date,p.title,p.file_url FROM papers p JOIN courses c ON c.id=p.course_id LEFT JOIN teachers t ON t.id=p.teacher_id WHERE "+base+fmt.Sprintf(" ORDER BY p.created_at DESC LIMIT $%d OFFSET $%d", n, n+1), args...)
+	rows, err := a.db.Query(r.Context(), "SELECT p.id,c.name,c.code,t.name,p.exam_type,p.academic_year,p.semester,p.exam_date,p.title,p.file_url,p.source_url,p.author,p.is_formatted,p.file_type,p.ai_generated FROM papers p JOIN courses c ON c.id=p.course_id LEFT JOIN teachers t ON t.id=p.teacher_id WHERE "+base+fmt.Sprintf(" ORDER BY p.created_at DESC LIMIT $%d OFFSET $%d", n, n+1), args...)
 	if err != nil {
 		writeError(w, 500, "query failed")
 		return
@@ -114,7 +119,7 @@ func (a *App) listPapers(w http.ResponseWriter, r *http.Request) {
 	items := []paper{}
 	for rows.Next() {
 		var x paper
-		if err := rows.Scan(&x.ID, &x.Course, &x.Code, &x.Teacher, &x.ExamType, &x.AcademicYear, &x.Semester, &x.ExamDate, &x.Title, &x.FileURL); err == nil {
+		if err := rows.Scan(&x.ID, &x.Course, &x.Code, &x.Teacher, &x.ExamType, &x.AcademicYear, &x.Semester, &x.ExamDate, &x.Title, &x.FileURL, &x.SourceURL, &x.Author, &x.IsFormatted, &x.FileType, &x.AIGenerated); err == nil {
 			items = append(items, x)
 		}
 	}
