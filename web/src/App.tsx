@@ -1,14 +1,15 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, MotionConfig } from 'motion/react';
-import { Bell, BookOpen, Code2, Compass, Monitor, Moon, Search, SearchX, Sun } from 'lucide-react';
+import { Bell, BookOpen, Code2, Compass, LogOut, Monitor, Moon, Search, SearchX, Sun, User } from 'lucide-react';
 import { queryClient } from './lib/queryClient';
+import { api } from './lib/api';
 import { DocsPage, getRouteKey } from './lib/routes';
 import { useScrollRestoration } from './lib/scroll';
 import { usePageMeta } from './lib/pageMeta';
 import { ThemeProvider, useTheme } from './lib/theme';
-import { BrandMark, ProBadge } from './components/BrandMark';
+import { BrandMark } from './components/BrandMark';
 import { CrashFallback, ErrorBoundary } from './components/ErrorBoundary';
 import { DocsSkeleton, GenericPageSkeleton } from './components/Skeletons';
 import {
@@ -89,6 +90,14 @@ function Shell() {
   const { pathname } = location;
   const routeKey = getRouteKey(pathname);
   const { mode, cycle } = useTheme();
+  const { data: me } = useQuery({ queryKey: ['me'], queryFn: api.getMe, staleTime: 60_000 });
+  const browserQueryClient = useQueryClient();
+
+  async function handleLogout() {
+    await api.logout();
+    browserQueryClient.setQueryData(['me'], null);
+    browserQueryClient.invalidateQueries({ queryKey: ['me'] });
+  }
 
   useScrollRestoration();
 
@@ -168,7 +177,6 @@ function Shell() {
             <BrandMark size={26} />
             <span className="brand-wordmark">
               <span>查试卷</span>
-              <ProBadge size="sm" />
             </span>
           </Link>
 
@@ -225,6 +233,33 @@ function Shell() {
             >
               <ThemeIcon size={15} />
             </button>
+
+            {me ? (
+              <div className="auth-user">
+                {me.AvatarURL ? (
+                  <img className="auth-avatar" src={me.AvatarURL} alt="" referrerPolicy="no-referrer" />
+                ) : (
+                  <span className="auth-avatar auth-avatar-fallback" aria-hidden="true">
+                    {(me.DisplayName || me.Username || '?').slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <span className="auth-user-name">{me.DisplayName || me.Username || '已登录'}</span>
+                <button
+                  type="button"
+                  className="auth-logout"
+                  onClick={() => void handleLogout()}
+                  title="退出登录"
+                  aria-label="退出登录"
+                >
+                  <LogOut size={14} />
+                </button>
+              </div>
+            ) : (
+              <a className="auth-btn" href={api.authLoginUrl()} title="使用 CC98 账号登录">
+                <User size={14} />
+                <span>登录</span>
+              </a>
+            )}
           </div>
         </div>
       </header>

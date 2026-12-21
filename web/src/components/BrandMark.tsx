@@ -71,19 +71,8 @@ export function BrandMark({ size = 26 }: { size?: number }) {
   );
 }
 
-/** Crisp Apple/Linear-grade Pro badge */
-export function ProBadge({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
-  return <span className={`pro-badge pro-badge-${size}`}>Pro</span>;
-}
-
-/** Hero editorial lockup: full authentic ZJU SVG logo + hairline divider + 查老师 Pro */
-export function HeroBrandLockup({
-  title = '查试卷',
-  showPro = true,
-}: {
-  title?: string;
-  showPro?: boolean;
-}) {
+/** Hero editorial lockup: full authentic ZJU SVG logo + hairline divider + 查试卷 */
+export function HeroBrandLockup({ title = '查试卷' }: { title?: string }) {
   return (
     <div className="hero-lockup">
       <motion.span
@@ -96,7 +85,6 @@ export function HeroBrandLockup({
       <span className="hero-lockup-divider" aria-hidden="true" />
       <h1 className="hero-wordmark">
         <span>{title}</span>
-        {showPro && <ProBadge size="lg" />}
       </h1>
     </div>
   );

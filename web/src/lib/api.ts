@@ -4,7 +4,15 @@ import type { PaperListResult, PaperQuery } from './types';
 export { ApiError, describeError, isNotFound } from './errors';
 
 const READ_TIMEOUT_MS = 15_000;
-const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '');
+export const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '');
+
+export type Me = {
+  ID: string;
+  Username: string;
+  DisplayName: string;
+  AvatarURL: string;
+  Role: string;
+};
 
 function statusMessage(status: number): string {
   if (status === 400) return '请求参数有误';
@@ -93,4 +101,28 @@ export const api = {
     normalizePaperList(await request<PaperListResult>(`/api/papers?${qs({ ...params })}`, { signal: opts?.signal })),
 
   getHealth: (opts?: ReadOptions) => request<{ status: string }>('/api/health', { signal: opts?.signal }),
+
+  authLoginUrl: () => `${API_BASE}/api/auth/cc98`,
+
+  getMe: async (): Promise<Me | null> => {
+    try {
+      const res = await fetch(`${API_BASE}/api/me`, {
+        credentials: 'include',
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as Me | null;
+      return data && typeof data === 'object' && data.ID ? data : null;
+    } catch {
+      return null;
+    }
+  },
+
+  logout: async (): Promise<void> => {
+    try {
+      await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+    } catch {
+      // ignore network failure; UI refreshes session state anyway
+    }
+  },
 };

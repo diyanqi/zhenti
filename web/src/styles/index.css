@@ -28,10 +28,10 @@
   --border-glass: rgba(28, 25, 23, 0.08);
 
   /* Brand & semantic accents */
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.09);
-  --accent-ring: rgba(37, 99, 235, 0.2);
+  --accent: #dc2626;
+  --accent-hover: #b91c1c;
+  --accent-soft: rgba(220, 38, 38, 0.09);
+  --accent-ring: rgba(220, 38, 38, 0.2);
   --accent-ink: #ffffff;
 
   --warm: #c96442; /* Subtle Anthropic clay accent for community/new badges */
@@ -89,11 +89,11 @@ html[data-theme='dark'] {
   --border-strong: rgba(255, 255, 255, 0.16);
   --border-glass: rgba(255, 255, 255, 0.085);
 
-  --accent: #5b8ef8;
-  --accent-hover: #74a1fa;
-  --accent-soft: rgba(91, 142, 248, 0.14);
-  --accent-ring: rgba(91, 142, 248, 0.28);
-  --accent-ink: #0a1020;
+  --accent: #f87171;
+  --accent-hover: #fca5a5;
+  --accent-soft: rgba(248, 113, 113, 0.14);
+  --accent-ring: rgba(248, 113, 113, 0.28);
+  --accent-ink: #240a0a;
 
   --warm: #e08260;
   --warm-soft: rgba(224, 130, 96, 0.15);
@@ -259,43 +259,6 @@ input[type='checkbox'] {
   color: var(--ink);
 }
 
-/* Crisp Apple / Linear Pro Brand Badge */
-.pro-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.025em;
-  color: #fff;
-  background: linear-gradient(135deg, var(--accent) 0%, #0949ac 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 3px rgba(0, 63, 136, 0.22);
-  user-select: none;
-  flex-shrink: 0;
-}
-
-html[data-theme='dark'] .pro-badge {
-  background: linear-gradient(135deg, #5c9bff 0%, #2b6be6 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 4px rgba(59, 130, 246, 0.28);
-}
-
-.pro-badge-sm {
-  height: 18px;
-  padding: 0 6px;
-  border-radius: 5px;
-  font-size: 10.5px;
-}
-
-.pro-badge-lg {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 8px;
-  font-size: 14px;
-  margin-left: 10px;
-  transform: translateY(-1px);
-}
-
 .header-nav {
   display: inline-flex;
   align-items: center;
@@ -411,6 +374,93 @@ html[data-theme='dark'] .pro-badge {
 .header-icon-btn {
   width: 36px;
   height: 36px;
+}
+
+.auth-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--shadow-xs);
+  transition: background 0.18s, transform 0.14s;
+}
+
+.auth-btn:hover {
+  background: var(--accent-hover);
+}
+
+.auth-btn:active {
+  transform: scale(0.97);
+}
+
+.auth-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 6px 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+  min-width: 0;
+}
+
+.auth-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.auth-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.auth-user-name {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.auth-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.auth-logout:hover {
+  background: var(--surface-hover);
+  color: var(--red);
 }
 
 .kbd {
@@ -3411,6 +3461,21 @@ html:has(.modal-backdrop, .cselect-mobile-backdrop) {
     width: 18px;
     height: 18px;
   }
+  .auth-btn {
+    height: var(--touch-size);
+    padding: 0 10px;
+  }
+  .auth-user {
+    height: var(--touch-size);
+    padding: 0 4px;
+  }
+  .auth-user-name {
+    display: none;
+  }
+  .auth-avatar {
+    width: 28px;
+    height: 28px;
+  }
   .bell-unread-dot {
     top: 10px;
     right: 10px;
@@ -3441,13 +3506,6 @@ html:has(.modal-backdrop, .cselect-mobile-backdrop) {
   }
   .hero-wordmark {
     font-size: 26px;
-  }
-  .pro-badge-lg {
-    height: 22px;
-    padding: 0 7px;
-    border-radius: 6px;
-    font-size: 11.5px;
-    margin-left: 7px;
   }
   .super-search-wrap {
     margin-top: 10px;
@@ -4112,8 +4170,8 @@ html[data-theme='dark'] .ops-chart-bar-wrap {
 }
 
 html[data-theme='dark'] .ops-chart-bar {
-  background: linear-gradient(180deg, #6da0ff 0%, #3b74e8 100%);
-  box-shadow: 0 0 12px -2px rgba(91, 142, 248, 0.32);
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+  box-shadow: 0 0 12px -2px rgba(239, 68, 68, 0.32);
 }
 
 .ops-chart-bar.is-zero {
