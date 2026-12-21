@@ -42,6 +42,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: false,
+    assetsDir: process.env.VITE_ASSETS_DIR || 'assets',
     rollupOptions: {
       output: {
         manualChunks,
