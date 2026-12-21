@@ -11,6 +11,53 @@ export interface PaperItem {
   exam_date?: string | null;
   title?: string | null;
   file_url: string;
+  source_url?: string | null;
+  author?: string | null;
+  is_formatted?: boolean;
+  file_type?: string;
+  ai_generated?: boolean;
+  exam_id?: string | null;
+}
+
+export interface VoteSummary {
+  likes: number;
+  dislikes: number;
+  my_vote: number;
+}
+
+export interface ExamRating {
+  average: number | null;
+  count: number;
+  my_rating: number;
+}
+
+export interface ExamInfo {
+  id: string;
+  course: string;
+  course_code: string;
+  exam_type: ExamType;
+  academic_year: string;
+  semester: string;
+  rating: ExamRating;
+  comments_count: number;
+}
+
+export interface ExamComment {
+  id: string;
+  content: string;
+  author?: string | null;
+  display_name?: string | null;
+  avatar_url?: string | null;
+  is_mine: boolean;
+  created_at: string;
+}
+
+export interface CommentListResult {
+  items: ExamComment[];
+  page: number;
+  size: number;
+  total: number;
+  pages: number;
 }
 
 export interface PaperListResult {

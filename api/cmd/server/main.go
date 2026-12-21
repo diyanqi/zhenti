@@ -18,7 +18,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type App struct{ db *pgxpool.Pool }
+type App struct {
+	db      *pgxpool.Pool
+	storage *pgStorage
+}
 type oidcUser struct {
 	Sub               string `json:"sub"`
 	PreferredUsername string `json:"preferred_username"`
@@ -41,6 +44,7 @@ type paper struct {
 	IsFormatted  bool       `json:"is_formatted"`
 	FileType     string     `json:"file_type"`
 	AIGenerated  bool       `json:"ai_generated"`
+	ExamID       *string    `json:"exam_id,omitempty"`
 }
 
 func main() {
@@ -54,12 +58,23 @@ func main() {
 	}
 	defer db.Close()
 	a := &App{db: db}
+	a.storage = newPGStorage(a)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", a.health)
 	mux.HandleFunc("GET /api/papers", a.listPapers)
+	mux.HandleFunc("GET /api/papers/{id}", a.getPaper)
+	mux.HandleFunc("GET /api/papers/{id}/vote", a.getPaperVote)
+	mux.HandleFunc("POST /api/papers/{id}/vote", a.setPaperVote)
+	mux.HandleFunc("POST /api/papers/upload", a.uploadPaperVersion)
+	mux.HandleFunc("GET /api/storage/status", a.storageStatus)
 	mux.HandleFunc("GET /api/auth/cc98", a.cc98Login)
 	mux.HandleFunc("GET /api/auth/cc98/callback", a.cc98Callback)
 	mux.HandleFunc("GET /api/me", a.me)
+	mux.HandleFunc("GET /api/exams/{id}", a.getExam)
+	mux.HandleFunc("GET /api/exams/{id}/ratings", a.getExamRatings)
+	mux.HandleFunc("POST /api/exams/{id}/ratings", a.setExamRating)
+	mux.HandleFunc("GET /api/exams/{id}/comments", a.listExamComments)
+	mux.HandleFunc("POST /api/exams/{id}/comments", a.createExamComment)
 	mux.HandleFunc("POST /api/auth/logout", a.logout)
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -110,7 +125,7 @@ func (a *App) listPapers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	args = append(args, size, offset)
-	rows, err := a.db.Query(r.Context(), "SELECT p.id,c.name,c.code,t.name,p.exam_type,p.academic_year,p.semester,p.exam_date,p.title,p.file_url,p.source_url,p.author,p.is_formatted,p.file_type,p.ai_generated FROM papers p JOIN courses c ON c.id=p.course_id LEFT JOIN teachers t ON t.id=p.teacher_id WHERE "+base+fmt.Sprintf(" ORDER BY p.created_at DESC LIMIT $%d OFFSET $%d", n, n+1), args...)
+	rows, err := a.db.Query(r.Context(), "SELECT "+paperSelectCols+" FROM papers p JOIN courses c ON c.id=p.course_id LEFT JOIN teachers t ON t.id=p.teacher_id WHERE "+base+fmt.Sprintf(" ORDER BY p.created_at DESC LIMIT $%d OFFSET $%d", n, n+1), args...)
 	if err != nil {
 		writeError(w, 500, "query failed")
 		return
@@ -118,8 +133,7 @@ func (a *App) listPapers(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 	items := []paper{}
 	for rows.Next() {
-		var x paper
-		if err := rows.Scan(&x.ID, &x.Course, &x.Code, &x.Teacher, &x.ExamType, &x.AcademicYear, &x.Semester, &x.ExamDate, &x.Title, &x.FileURL, &x.SourceURL, &x.Author, &x.IsFormatted, &x.FileType, &x.AIGenerated); err == nil {
+		if x, err := scanPaper(rows); err == nil {
 			items = append(items, x)
 		}
 	}

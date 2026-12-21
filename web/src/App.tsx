@@ -21,6 +21,7 @@ import {
 import CommandPalette from './components/CommandPalette';
 import HomePage from './pages/HomePage';
 import CoursesPage from './pages/CoursesPage';
+import PaperPage from './pages/PaperPage';
 
 const NAV_ITEMS = [
   {
@@ -272,6 +273,7 @@ function Shell() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/course" element={<CoursesPage />} />
                 <Route path="/course/:name" element={<CoursesPage />} />
+                <Route path="/paper/:id" element={<PaperPage />} />
                 <Route path="/docs" element={<DocsPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>

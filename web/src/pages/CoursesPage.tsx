@@ -17,6 +17,7 @@ import HeroHorizon from '../components/HeroHorizon';
 import HighlightText from '../components/HighlightText';
 import { CourseGridSkeleton } from '../components/Skeletons';
 import { ErrorState } from '../components/StateViews';
+import VoteButtons from '../components/VoteButtons';
 
 type RowSort = 'year' | 'type' | 'date';
 
@@ -366,16 +367,10 @@ export default function CoursesPage() {
             ) : (
               <div className="gpa-list">
                 {rows.map((p, idx) => (
-                  <a
-                    className="gpa-row"
-                    key={p.id}
-                    href={p.file_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <div className="gpa-row" key={p.id}>
                     <span className={`rank-num ${idx < 3 ? 'top' : ''}`}>{idx + 1}</span>
 
-                    <div className="gpa-row-info">
+                    <Link to={`/paper/${encodeURIComponent(p.id)}`} className="gpa-row-info">
                       <div className="gpa-row-title">
                         <span className="gpa-row-teacher">
                           {p.title?.trim() || `${p.course} ${p.academic_year} ${examLabel(p.exam_type)}`}
@@ -385,8 +380,11 @@ export default function CoursesPage() {
                       <div className="gpa-row-meta">
                         <span className="tabular">{p.course_code || p.course}</span>
                         <span>{p.exam_date ? `考试 ${new Date(p.exam_date).toLocaleDateString('zh-CN')}` : '日期未知'}</span>
+                        {(p.author || p.source_url) && (
+                          <span>{p.author ? `@${p.author}` : 'CC98'} · {p.file_type || 'other'}</span>
+                        )}
                       </div>
-                    </div>
+                    </Link>
 
                     <div className="gpa-row-score">
                       <span className="badge badge-neutral">{examLabel(p.exam_type)}</span>
@@ -397,10 +395,12 @@ export default function CoursesPage() {
                       <div className="gpa-row-gpa-std">{semesterLabel(p.semester)}</div>
                     </div>
 
-                    <span className="icon-btn" style={{ width: 32, height: 32 }} aria-hidden="true">
+                    <VoteButtons paperId={p.id} compact />
+
+                    <a className="icon-btn" style={{ width: 32, height: 32 }} href={p.file_url} target="_blank" rel="noopener noreferrer" aria-label="下载试卷">
                       <Download size={14} />
-                    </span>
-                  </a>
+                    </a>
+                  </div>
                 ))}
               </div>
             )}

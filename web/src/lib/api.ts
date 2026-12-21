@@ -1,5 +1,5 @@
 import { ApiError } from './errors';
-import type { PaperListResult, PaperQuery } from './types';
+import type { CommentListResult, ExamInfo, ExamRating, PaperItem, PaperListResult, PaperQuery, VoteSummary } from './types';
 
 export { ApiError, describeError, isNotFound } from './errors';
 
@@ -99,6 +99,38 @@ function normalizePaperList(res: PaperListResult): PaperListResult {
 export const api = {
   listPapers: async (params: PaperQuery = {}, opts?: ReadOptions) =>
     normalizePaperList(await request<PaperListResult>(`/api/papers?${qs({ ...params })}`, { signal: opts?.signal })),
+
+  getPaper: async (id: string, opts?: ReadOptions) =>
+    request<{ paper: PaperItem; votes: VoteSummary }>(`/api/papers/${encodeURIComponent(id)}`, { signal: opts?.signal }),
+
+  getPaperVote: (id: string) => request<VoteSummary>(`/api/papers/${encodeURIComponent(id)}/vote`),
+
+  votePaper: (id: string, value: 1 | -1 | 0) =>
+    request<VoteSummary>(`/api/papers/${encodeURIComponent(id)}/vote`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value }),
+    }),
+
+  getExam: (id: string, opts?: ReadOptions) =>
+    request<ExamInfo>(`/api/exams/${encodeURIComponent(id)}`, { signal: opts?.signal }),
+
+  rateExam: (id: string, score: number) =>
+    request<ExamRating>(`/api/exams/${encodeURIComponent(id)}/ratings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ score }),
+    }),
+
+  listExamComments: (id: string, page = 1, size = 20, opts?: ReadOptions) =>
+    request<CommentListResult>(`/api/exams/${encodeURIComponent(id)}/comments?${qs({ page, size })}`, { signal: opts?.signal }),
+
+  postExamComment: (id: string, content: string) =>
+    request<import('./types').ExamComment>(`/api/exams/${encodeURIComponent(id)}/comments`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content }),
+    }),
 
   getHealth: (opts?: ReadOptions) => request<{ status: string }>('/api/health', { signal: opts?.signal }),
 
