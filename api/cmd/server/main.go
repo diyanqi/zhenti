@@ -67,6 +67,7 @@ func main() {
 	mux.HandleFunc("POST /api/papers/{id}/vote", a.setPaperVote)
 	mux.HandleFunc("POST /api/papers/upload", a.uploadPaperVersion)
 	mux.HandleFunc("GET /api/storage/status", a.storageStatus)
+	mux.HandleFunc("GET /files/{key...}", a.downloadFile)
 	mux.HandleFunc("GET /api/auth/cc98", a.cc98Login)
 	mux.HandleFunc("GET /api/auth/cc98/callback", a.cc98Callback)
 	mux.HandleFunc("GET /api/me", a.me)

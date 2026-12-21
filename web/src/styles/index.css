@@ -4688,3 +4688,14 @@ html[data-theme='dark'] .ops-chart-bar {
   .gpa-row { flex-wrap: wrap; }
   .paper-detail-panel, .paper-exam-panel { padding: 16px; }
 }
+
+/* Upload form */
+.upload-form { display: flex; flex-direction: column; gap: 14px; }
+.upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 14px; }
+.upload-grid label, .upload-checks label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ink-secondary); }
+.upload-grid .upload-wide { grid-column: 1 / -1; }
+.upload-grid input, .upload-grid select { height: 38px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; }
+.upload-grid input[type="file"] { padding: 6px; height: auto; }
+.upload-checks { display: flex; gap: 18px; flex-wrap: wrap; flex-direction: row; }
+.upload-checks label { flex-direction: row; align-items: center; gap: 6px; }
+.upload-foot { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }

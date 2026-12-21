@@ -2,7 +2,7 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useState, type ReactNode
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, MotionConfig } from 'motion/react';
-import { Bell, BookOpen, Code2, Compass, LogOut, Monitor, Moon, Search, SearchX, Sun, User } from 'lucide-react';
+import { Bell, BookOpen, Code2, Compass, LogOut, Monitor, Moon, Search, SearchX, Sun, Upload, User } from 'lucide-react';
 import { queryClient } from './lib/queryClient';
 import { api } from './lib/api';
 import { DocsPage, getRouteKey } from './lib/routes';
@@ -22,6 +22,7 @@ import CommandPalette from './components/CommandPalette';
 import HomePage from './pages/HomePage';
 import CoursesPage from './pages/CoursesPage';
 import PaperPage from './pages/PaperPage';
+import UploadPage from './pages/UploadPage';
 
 const NAV_ITEMS = [
   {
@@ -36,6 +37,13 @@ const NAV_ITEMS = [
     label: '查课程',
     match: (p: string) => p.startsWith('/course'),
     icon: BookOpen,
+    preload: undefined,
+  },
+  {
+    to: '/upload',
+    label: '上传',
+    match: (p: string) => p.startsWith('/upload'),
+    icon: Upload,
     preload: undefined,
   },
   {
@@ -274,6 +282,7 @@ function Shell() {
                 <Route path="/course" element={<CoursesPage />} />
                 <Route path="/course/:name" element={<CoursesPage />} />
                 <Route path="/paper/:id" element={<PaperPage />} />
+                <Route path="/upload" element={<UploadPage />} />
                 <Route path="/docs" element={<DocsPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>

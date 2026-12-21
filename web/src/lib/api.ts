@@ -150,6 +150,22 @@ export const api = {
     }
   },
 
+  uploadPaper: async (form: FormData) => {
+    const res = await fetch(`${API_BASE}/api/papers/upload`, { method: 'POST', credentials: 'include', body: form });
+    const text = await res.text();
+    let data: Record<string, unknown> | null = null;
+    try {
+      data = text ? (JSON.parse(text) as Record<string, unknown>) : null;
+    } catch {
+      data = null;
+    }
+    if (!res.ok) {
+      const msg = typeof data?.error === 'string' ? data.error : statusMessage(res.status);
+      throw new ApiError(msg, res.status, 'upload_error');
+    }
+    return data as { paper: PaperItem; storage: { primary: unknown; replicas: unknown[] } };
+  },
+
   logout: async (): Promise<void> => {
     try {
       await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', credentials: 'include' });

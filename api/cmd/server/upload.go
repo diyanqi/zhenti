@@ -169,12 +169,6 @@ func (a *App) uploadPaperVersion(w http.ResponseWriter, r *http.Request) {
 	if len(ext) > 10 {
 		ext = ""
 	}
-	primary, replicas, err := a.storage.Store(ctx, paperID, ext, uploadContentType(ft), data)
-	if err != nil {
-		writeError(w, 502, "文件上传失败："+err.Error())
-		return
-	}
-
 	var titlePtr, authorPtr, sourcePtr *string
 	if title != "" {
 		titlePtr = &title
@@ -185,9 +179,19 @@ func (a *App) uploadPaperVersion(w http.ResponseWriter, r *http.Request) {
 	if sourceURL != "" {
 		sourcePtr = &sourceURL
 	}
-	_, err = a.db.Exec(ctx, `INSERT INTO papers(id,school_id,course_id,teacher_id,exam_id,exam_type,academic_year,semester,title,file_url,source_url,author,is_formatted,file_type,ai_generated,uploader_id,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'published')`, paperID, schoolID, courseID, teacherID, examID, examType, academicYear, semester, titlePtr, primary.URL, sourcePtr, authorPtr, isFormatted, ft, aiGenerated, uid)
+	_, err = a.db.Exec(ctx, `INSERT INTO papers(id,school_id,course_id,teacher_id,exam_id,exam_type,academic_year,semester,title,file_url,source_url,author,is_formatted,file_type,ai_generated,uploader_id,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'',$10,$11,$12,$13,$14,$15,'published')`, paperID, schoolID, courseID, teacherID, examID, examType, academicYear, semester, titlePtr, sourcePtr, authorPtr, isFormatted, ft, aiGenerated, uid)
 	if err != nil {
 		writeError(w, 500, "试卷记录保存失败")
+		return
+	}
+	primary, replicas, err := a.storage.Store(ctx, paperID, ext, uploadContentType(ft), data)
+	if err != nil {
+		_, _ = a.db.Exec(ctx, `DELETE FROM papers WHERE id=$1`, paperID)
+		writeError(w, 502, "文件上传失败："+err.Error())
+		return
+	}
+	if _, err := a.db.Exec(ctx, `UPDATE papers SET file_url=$1 WHERE id=$2`, primary.URL, paperID); err != nil {
+		writeError(w, 500, "文件地址保存失败")
 		return
 	}
 	row := a.db.QueryRow(ctx, `SELECT `+paperSelectCols+` FROM papers p JOIN courses c ON c.id=p.course_id LEFT JOIN teachers t ON t.id=p.teacher_id WHERE p.id=$1`, paperID)
@@ -197,6 +201,36 @@ func (a *App) uploadPaperVersion(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 201, map[string]any{"paper": x, "storage": map[string]any{"primary": primary, "replicas": replicas}})
+}
+
+func (a *App) downloadFile(w http.ResponseWriter, r *http.Request) {
+	key := strings.TrimPrefix(r.PathValue("key"), "/")
+	if key == "" || strings.Contains(key, "..") {
+		writeError(w, 404, "文件不存在")
+		return
+	}
+	resp, _, err := a.storage.Download(r.Context(), key)
+	if err != nil {
+		writeError(w, 404, "文件不存在")
+		return
+	}
+	defer resp.Body.Close()
+	if ct := resp.Header.Get("Content-Type"); ct != "" {
+		w.Header().Set("Content-Type", ct)
+	}
+	if cl := resp.Header.Get("Content-Length"); cl != "" {
+		w.Header().Set("Content-Length", cl)
+	}
+	if cr := resp.Header.Get("Content-Range"); cr != "" {
+		w.Header().Set("Content-Range", cr)
+	}
+	if w.Header().Get("Content-Type") == "" {
+		w.Header().Set("Content-Type", "application/octet-stream")
+	}
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.Header().Set("Content-Disposition", "inline")
+	w.WriteHeader(resp.StatusCode)
+	_, _ = io.Copy(w, resp.Body)
 }
 
 func nullable(s string) *string {

@@ -130,7 +130,7 @@ func newPGStorage(app *App) *pgStorage {
 		backends:   backends,
 		failures:   map[string]*storageFailure{},
 		replicas:   replicas,
-		httpClient: &http.Client{Timeout: 120 * time.Second},
+		httpClient: &http.Client{Timeout: 120 * time.Second, Transport: &http.Transport{Proxy: nil}},
 		usage:      map[string]int64{},
 	}
 }
@@ -385,6 +385,79 @@ func (s *pgStorage) recordObject(ctx context.Context, paperID string, o storageO
 		s.mu.Unlock()
 	}
 	return err
+}
+
+func (s *pgStorage) findBackend(name string) *storageBackend {
+	for _, b := range s.backends {
+		if b.Name == name {
+			return b
+		}
+	}
+	return nil
+}
+
+func escapeObjectKey(key string) string {
+	parts := strings.Split(key, "/")
+	for i, p := range parts {
+		parts[i] = url.PathEscape(p)
+	}
+	return strings.Join(parts, "/")
+}
+
+// Download fetches a private bucket object via B2 Native API, trying the
+// primary backend first then replicas. Caller must close the response body.
+func (s *pgStorage) Download(ctx context.Context, objectKey string) (*http.Response, *storageBackend, error) {
+	rows, err := s.app.db.Query(ctx, `SELECT backend_name FROM storage_objects WHERE object_key=$1 ORDER BY CASE role WHEN 'primary' THEN 0 ELSE 1 END, created_at`, objectKey)
+	if err != nil {
+		return nil, nil, err
+	}
+	var names []string
+	for rows.Next() {
+		var name string
+		if rows.Scan(&name) == nil {
+			names = append(names, name)
+		}
+	}
+	rows.Close()
+	if len(names) == 0 {
+		return nil, nil, errors.New("object not found")
+	}
+	var lastErr error
+	for _, name := range names {
+		b := s.findBackend(name)
+		if b == nil {
+			continue
+		}
+		auth, err := s.b2Authorize(ctx, b)
+		if err != nil {
+			s.markFail(name, err)
+			lastErr = err
+			continue
+		}
+		u := strings.TrimRight(auth.DownloadURL, "/") + "/file/" + url.PathEscape(b.BucketName) + "/" + escapeObjectKey(objectKey)
+		req, err := http.NewRequestWithContext(ctx, "GET", u, nil)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		req.Header.Set("Authorization", auth.AuthorizationToken)
+		resp, err := s.httpClient.Do(req)
+		if err != nil {
+			s.markFail(name, err)
+			lastErr = err
+			continue
+		}
+		if resp.StatusCode/100 == 2 {
+			return resp, b, nil
+		}
+		// drain nothing needed for small error; try next replica
+		resp.Body.Close()
+		lastErr = fmt.Errorf("b2 download %d", resp.StatusCode)
+	}
+	if lastErr == nil {
+		lastErr = errors.New("no backend available")
+	}
+	return nil, nil, lastErr
 }
 
 func (s *pgStorage) Status(ctx context.Context) []map[string]any {
