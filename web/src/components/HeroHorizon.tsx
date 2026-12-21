@@ -1,0 +1,96 @@
+import { ChevronsDown } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
+
+function formatMetric(value?: number): string | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return Math.max(0, Math.round(value)).toLocaleString('zh-CN');
+}
+
+export default function HeroHorizon({
+  label,
+  stats,
+}: {
+  label: string;
+  stats?: Array<{ label: string; value?: number }>;
+}) {
+  const reduceMotion = useReducedMotion();
+  const shown = (stats ?? [])
+    .map((s) => ({ label: s.label, text: formatMetric(s.value) }))
+    .filter((s): s is { label: string; text: string } => s.text !== null);
+
+  return (
+    <div className="hero-horizon">
+      <svg
+        className="hero-horizon-svg"
+        viewBox="0 0 1440 84"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="horizonFadePrimary" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+            <stop offset="18%" stopColor="currentColor" stopOpacity="0.16" />
+            <stop offset="50%" stopColor="currentColor" stopOpacity="0.34" />
+            <stop offset="82%" stopColor="currentColor" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="horizonFadeSoft" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+            <stop offset="25%" stopColor="currentColor" stopOpacity="0.09" />
+            <stop offset="50%" stopColor="currentColor" stopOpacity="0.18" />
+            <stop offset="75%" stopColor="currentColor" stopOpacity="0.09" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="horizonGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.055" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          className="horizon-wave-fill"
+          d="M0,44 C360,12 1080,12 1440,44 L1440,84 L0,84 Z"
+          fill="url(#horizonGlow)"
+        />
+        <path
+          className="horizon-wave-line horizon-wave-1"
+          d="M0,48 C360,14 1080,14 1440,48"
+          fill="none"
+          stroke="url(#horizonFadePrimary)"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          className="horizon-wave-line horizon-wave-2"
+          d="M0,58 C390,26 1050,26 1440,58"
+          fill="none"
+          stroke="url(#horizonFadeSoft)"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <div className="discover-pull-row">
+        <a
+          href="#discover"
+          className="discover-pull-bar"
+          onClick={(event) => {
+            event.preventDefault();
+            document.getElementById('discover')?.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth' });
+          }}
+        >
+          {label}
+          <ChevronsDown size={14} className="discover-pull-chevron" aria-hidden="true" />
+        </a>
+        {shown.length > 0 && (
+          <div className="discover-stats tabular">
+            {shown.map((s, i) => (
+              <span key={s.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                {i > 0 && <span className="discover-stats-sep" aria-hidden="true">·</span>}
+                <span>{s.label} <strong>{s.text}</strong></span>
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

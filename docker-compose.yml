@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-papers}
+      POSTGRES_USER: ${POSTGRES_USER:-papers}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+      CC98_CLIENT_ID: ${CC98_CLIENT_ID:?set CC98_CLIENT_ID}
+      CC98_CLIENT_SECRET: ${CC98_CLIENT_SECRET:?set CC98_CLIENT_SECRET}
+      CC98_REDIRECT_URL: ${CC98_REDIRECT_URL:?set CC98_REDIRECT_URL}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    depends_on:
+      db: { condition: service_healthy }
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-4321}:4321"
+    depends_on: [api]
+volumes:
+  postgres_data:

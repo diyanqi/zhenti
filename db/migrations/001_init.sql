@@ -1,0 +1,12 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS citext;
+CREATE TABLE schools (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug citext UNIQUE NOT NULL, name text NOT NULL, short_name text, domain text, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), school_id uuid REFERENCES schools(id), openid_provider text NOT NULL, openid_subject text NOT NULL, username text, display_name text, avatar_url text, role text NOT NULL DEFAULT 'student' CHECK (role IN ('student','editor','admin')), created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(openid_provider, openid_subject));
+CREATE TABLE departments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), school_id uuid NOT NULL REFERENCES schools(id), name text NOT NULL, code text, UNIQUE(school_id,name));
+CREATE TABLE courses (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), school_id uuid NOT NULL REFERENCES schools(id), department_id uuid REFERENCES departments(id), code text, name text NOT NULL, credits numeric(4,1), UNIQUE(school_id,code));
+CREATE TABLE teachers (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), school_id uuid NOT NULL REFERENCES schools(id), name text NOT NULL, department_id uuid REFERENCES departments(id), UNIQUE(school_id,name));
+CREATE TABLE papers (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), school_id uuid NOT NULL REFERENCES schools(id), course_id uuid NOT NULL REFERENCES courses(id), teacher_id uuid REFERENCES teachers(id), exam_type text NOT NULL CHECK (exam_type IN ('quiz','midterm','final','other')), academic_year text NOT NULL, semester text NOT NULL CHECK (semester IN ('spring','summer','autumn','winter','unknown')), exam_date date, title text, file_url text NOT NULL, source_url text, uploader_id uuid REFERENCES users(id), status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','published','rejected')), view_count integer NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE paper_tags (paper_id uuid REFERENCES papers(id) ON DELETE CASCADE, tag text NOT NULL, PRIMARY KEY(paper_id,tag));
+CREATE INDEX papers_search_idx ON papers USING gin (to_tsvector('simple', coalesce(title,'') || ' ' || academic_year));
+CREATE INDEX papers_filter_idx ON papers(school_id,course_id,exam_type,academic_year,status);
+INSERT INTO schools(slug,name,short_name,domain) VALUES ('zju','浙江大学','浙大','zju.edu.cn') ON CONFLICT DO NOTHING;
